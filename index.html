@@ -1,447 +1,1028 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#000000" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <title>AMOLED Desk Dashboard</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Always On Display</title>
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      background-color: #000000;
-      color: #e5e7eb;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      overflow: hidden;
-      user-select: none;
-    }
+<style>
+:root {
+  --bg: #000000;
+  --card: #0c0e0d;
+  --card-border: #1d2420;
+  --text: #f3f5f3;
+  --muted: #777f79;
+  --green: #36df91;
+  --green-dim: #102c20;
+  --gold: #d6b879;
+  --spacing: clamp(8px, 1.5vw, 18px);
+}
 
-    /* Subtle pixel shift every 2 minutes to protect your Mi A3's AMOLED screen */
-    #oled-wrapper {
-      width: 100%;
-      height: 100%;
-      padding: 18px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 1.5s ease-in-out;
-    }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 
-    /* ROW 1: TIMEZONES (LOCAL LEFT, DHAKA RIGHT) */
-    .time-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 1fr;
-      gap: 16px;
-      align-items: center;
-    }
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Roboto", "Arial", sans-serif;
+}
 
-    .label-tag {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 1.3px;
-      color: #6b7280;
-      margin-bottom: 4px;
-    }
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
 
-    .time-line {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-    }
+#dashboard {
+  width: 100%;
+  height: 100%;
+  max-width: 1100px;
+  padding: clamp(12px, 3vw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing);
+  will-change: transform;
+  transition: transform 1.2s ease-in-out;
+}
 
-    #local-time {
-      font-size: clamp(3rem, 9.5vw, 5.4rem);
-      font-weight: 700;
-      color: #ffffff;
-      line-height: 1;
-      letter-spacing: -1.5px;
-      font-variant-numeric: tabular-nums;
-    }
+.section-label {
+  color: var(--muted);
+  font-size: clamp(8px, 1.1vw, 11px);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
 
-    #local-seconds {
-      font-size: clamp(1.2rem, 3vw, 1.9rem);
-      color: #6b7280;
-      font-variant-numeric: tabular-nums;
-    }
+/* CLOCKS */
 
-    #local-ampm {
-      font-size: clamp(1rem, 2.8vw, 1.6rem);
-      font-weight: 600;
-      color: #9ca3af;
-    }
+.clock-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing);
+}
 
-    #local-date {
-      margin-top: 6px;
-      font-size: clamp(0.9rem, 2.4vw, 1.15rem);
-      color: #9ca3af;
-    }
+.clock-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: clamp(12px, 2.5vw, 22px);
+  min-width: 0;
+}
 
-    .dhaka-box {
-      text-align: right;
-      border-left: 1px solid #1f2937;
-      padding-left: 16px;
-    }
+.clock-location {
+  color: var(--muted);
+  font-size: clamp(9px, 1.3vw, 12px);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
 
-    .dhaka-box .time-line {
-      justify-content: flex-end;
-    }
+.clock-time {
+  font-size: clamp(32px, 8vw, 76px);
+  font-weight: 300;
+  letter-spacing: -3px;
+  line-height: 1.12;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 
-    #dhaka-time {
-      font-size: clamp(2.1rem, 6.5vw, 3.6rem);
-      font-weight: 700;
-      color: #fbbf24;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
+.clock-time .seconds {
+  color: #6f7871;
+  font-size: 0.43em;
+  letter-spacing: -1px;
+  margin-left: 3px;
+}
 
-    #dhaka-ampm {
-      font-size: clamp(0.95rem, 2.4vw, 1.3rem);
-      font-weight: 600;
-      color: #d97706;
-    }
+.clock-time .ampm {
+  color: var(--green);
+  font-size: 0.24em;
+  letter-spacing: 1px;
+  margin-left: 5px;
+}
 
-    #dhaka-date {
-      margin-top: 6px;
-      font-size: clamp(0.85rem, 2.2vw, 1.05rem);
-      color: #9ca3af;
-    }
+.clock-date {
+  color: var(--muted);
+  font-size: clamp(10px, 1.5vw, 14px);
+  margin-top: 8px;
+  letter-spacing: .3px;
+}
 
-    /* ROW 2: WEATHER (LOCAL LEFT, PABNA RIGHT) */
-    .weather-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+/* WEATHER */
 
-    .weather-card {
-      border: 1px solid #1f2937;
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+.weather-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing);
+}
 
-    .weather-card.right {
-      text-align: right;
-      flex-direction: row-reverse;
-    }
+.weather-card {
+  background: linear-gradient(145deg, #101411, #080a09);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: clamp(12px, 2.5vw, 22px);
+  min-width: 0;
+}
 
-    .weather-temp {
-      font-size: clamp(1.9rem, 5.5vw, 2.8rem);
-      font-weight: 700;
-      line-height: 1.05;
-      font-variant-numeric: tabular-nums;
-    }
+.weather-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
 
-    #local-temp { color: #38bdf8; }
-    #pabna-temp { color: #34d399; }
+.weather-city {
+  color: var(--muted);
+  font-size: clamp(9px, 1.3vw, 12px);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
 
-    .weather-feels {
-      font-size: 0.88rem;
-      color: #d1d5db;
-      margin-top: 4px;
-    }
+.weather-icon {
+  font-size: clamp(23px, 4vw, 36px);
+}
 
-    .weather-meta {
-      font-size: 0.82rem;
-      color: #9ca3af;
-    }
+.weather-temperature {
+  font-size: clamp(34px, 7vw, 65px);
+  font-weight: 300;
+  letter-spacing: -3px;
+  line-height: 1.1;
+  margin: 5px 0;
+}
 
-    .weather-hilo {
-      font-size: 0.78rem;
-      color: #6b7280;
-      margin-top: 4px;
-    }
+.weather-description {
+  color: var(--green);
+  font-size: clamp(10px, 1.5vw, 14px);
+  margin-bottom: 12px;
+}
 
-    /* ROW 3: PRAYER TIMES */
-    .prayer-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-    }
+.weather-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  color: var(--muted);
+  font-size: clamp(9px, 1.3vw, 12px);
+}
 
-    .prayer-card {
-      border: 1px solid #1f2937;
-      border-radius: 12px;
-      padding: 10px 6px;
-      text-align: center;
-    }
+.weather-details strong {
+  color: #dfe5e0;
+  font-weight: 500;
+}
 
-    .prayer-card.active {
-      border-color: #10b981;
-      background-color: #03150e;
-    }
+.weather-status {
+  color: #555e58;
+  font-size: 9px;
+  margin-top: 10px;
+}
 
-    .prayer-name {
-      font-size: 0.75rem;
-      color: #9ca3af;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
+/* PRAYER */
 
-    .prayer-card.active .prayer-name {
-      color: #34d399;
-      font-weight: 700;
-    }
+.prayer-section {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  padding: clamp(12px, 2.5vw, 22px);
+}
 
-    .prayer-time {
-      margin-top: 4px;
-      font-size: clamp(0.9rem, 2.6vw, 1.25rem);
-      font-weight: 600;
-      color: #f3f4f6;
-      font-variant-numeric: tabular-nums;
-    }
+.prayer-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
 
-    /* Portrait layout adjustments */
-    @media (max-width: 540px) {
-      .time-grid, .weather-grid {
-        grid-template-columns: 1fr;
-      }
-      .dhaka-box {
-        text-align: left;
-        border-left: none;
-        border-top: 1px solid #1f2937;
-        padding-left: 0;
-        padding-top: 10px;
-      }
-      .dhaka-box .time-line {
-        justify-content: flex-start;
-      }
-      .weather-card.right {
-        text-align: left;
-        flex-direction: row;
-      }
-      .prayer-grid {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-  </style>
+.prayer-heading .section-label {
+  margin: 0;
+}
+
+.prayer-date {
+  color: var(--gold);
+  font-size: clamp(9px, 1.3vw, 12px);
+}
+
+.prayer-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: clamp(5px, 1vw, 10px);
+}
+
+.prayer-card {
+  background: #111512;
+  border: 1px solid #1c241f;
+  border-radius: 12px;
+  padding: clamp(10px, 2vw, 17px) 4px;
+  text-align: center;
+  min-width: 0;
+  transition: background .4s, border-color .4s;
+}
+
+.prayer-card.next {
+  background: var(--green-dim);
+  border-color: var(--green);
+  box-shadow: 0 0 16px rgba(54,223,145,.09);
+}
+
+.prayer-name {
+  color: var(--muted);
+  font-size: clamp(9px, 1.3vw, 13px);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.prayer-card.next .prayer-name {
+  color: var(--green);
+}
+
+.prayer-time {
+  font-size: clamp(12px, 2.3vw, 22px);
+  font-weight: 500;
+  margin-top: 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.prayer-indicator {
+  color: var(--green);
+  font-size: 8px;
+  letter-spacing: 1px;
+  margin-top: 6px;
+  height: 10px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  color: #454d47;
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 0 4px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  margin-right: 5px;
+  box-shadow: 0 0 7px var(--green);
+}
+
+/* PORTRAIT */
+
+@media (orientation: portrait) {
+  #dashboard {
+    justify-content: space-evenly;
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .clock-row,
+  .weather-row {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .clock-card {
+    padding: 13px 16px;
+  }
+
+  .clock-time {
+    font-size: clamp(43px, 11vw, 65px);
+  }
+
+  .clock-date {
+    margin-top: 4px;
+  }
+
+  .weather-card {
+    padding: 12px 16px;
+  }
+
+  .weather-temperature {
+    font-size: clamp(36px, 9vw, 52px);
+  }
+
+  .weather-description {
+    margin-bottom: 7px;
+  }
+
+  .weather-icon {
+    font-size: 27px;
+  }
+
+  .weather-status {
+    margin-top: 5px;
+  }
+
+  .prayer-section {
+    padding: 13px 9px;
+  }
+
+  .prayer-grid {
+    gap: 4px;
+  }
+
+  .prayer-card {
+    padding: 12px 2px;
+  }
+
+  .prayer-time {
+    font-size: clamp(10px, 3vw, 15px);
+  }
+
+  .prayer-name {
+    font-size: clamp(8px, 2.3vw, 11px);
+    letter-spacing: 0;
+  }
+
+  .footer {
+    font-size: 8px;
+  }
+}
+
+/* SHORT LANDSCAPE SCREENS */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  #dashboard {
+    padding: 8px 18px;
+    gap: 6px;
+  }
+
+  .clock-card,
+  .weather-card {
+    padding: 8px 14px;
+  }
+
+  .clock-time {
+    font-size: clamp(30px, 7vh, 48px);
+  }
+
+  .weather-temperature {
+    font-size: clamp(30px, 6vh, 42px);
+  }
+
+  .section-label {
+    margin-bottom: 5px;
+  }
+
+  .prayer-section {
+    padding: 9px 14px;
+  }
+
+  .prayer-card {
+    padding: 8px 3px;
+  }
+
+  .prayer-time {
+    margin-top: 4px;
+  }
+
+  .weather-description {
+    margin-bottom: 5px;
+  }
+
+  .weather-status {
+    margin-top: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #dashboard {
+    transition: none;
+  }
+}
+</style>
 </head>
+
 <body>
-  <div id="oled-wrapper">
-    <!-- TOP: LOCAL TIME (LEFT) & DHAKA TIME (RIGHT) -->
-    <div class="time-grid">
-      <div>
-        <div class="label-tag">Local Time • Windsor</div>
-        <div class="time-line">
-          <span id="local-time">12:00</span>
-          <span id="local-seconds">00</span>
-          <span id="local-ampm">AM</span>
-        </div>
-        <div id="local-date">Loading date...</div>
+<div id="dashboard">
+
+  <!-- TOP: WORLD CLOCKS -->
+  <section>
+    <div class="section-label">WORLD CLOCKS</div>
+
+    <div class="clock-row">
+
+      <div class="clock-card">
+        <div class="clock-location">📍 WINDSOR, ONTARIO</div>
+        <div class="clock-time" id="windsor-time">--:--<span class="seconds">:--</span><span class="ampm">AM</span></div>
+        <div class="clock-date" id="windsor-date">Loading date...</div>
       </div>
 
-      <div class="dhaka-box">
-        <div class="label-tag">Dhaka, Bangladesh</div>
-        <div class="time-line">
-          <span id="dhaka-time">12:00</span>
-          <span id="dhaka-ampm">AM</span>
-        </div>
-        <div id="dhaka-date">Loading date...</div>
+      <div class="clock-card">
+        <div class="clock-location">📍 DHAKA, BANGLADESH</div>
+        <div class="clock-time" id="dhaka-time">--:--<span class="ampm">AM</span></div>
+        <div class="clock-date" id="dhaka-date">Loading date...</div>
       </div>
+
     </div>
+  </section>
 
-    <!-- MIDDLE: LOCAL WEATHER (LEFT) & PABNA WEATHER (RIGHT) -->
-    <div class="weather-grid">
+  <!-- MIDDLE: WEATHER -->
+  <section>
+    <div class="section-label">LIVE WEATHER CONDITIONS</div>
+
+    <div class="weather-row">
+
       <div class="weather-card">
-        <div>
-          <div class="label-tag">Windsor Weather</div>
-          <div class="weather-temp" id="local-temp">--°C</div>
-          <div class="weather-feels" id="local-feels">Feels like --°C</div>
+        <div class="weather-top">
+          <div class="weather-city">WINDSOR, CANADA</div>
+          <div class="weather-icon" id="windsor-icon">🌤️</div>
         </div>
-        <div>
-          <div class="weather-meta" id="local-desc">Loading...</div>
-          <div class="weather-hilo" id="local-hilo">H: --° L: --°</div>
+        <div class="weather-temperature" id="windsor-temp">--°</div>
+        <div class="weather-description" id="windsor-desc">Loading weather...</div>
+        <div class="weather-details">
+          <span>Feels <strong id="windsor-feels">--°C</strong></span>
+          <span>High <strong id="windsor-high">--°</strong></span>
+          <span>Low <strong id="windsor-low">--°</strong></span>
         </div>
+        <div class="weather-status" id="windsor-weather-status">Updating...</div>
       </div>
 
-      <div class="weather-card right">
-        <div>
-          <div class="label-tag">Pabna, Bangladesh</div>
-          <div class="weather-temp" id="pabna-temp">--°C</div>
-          <div class="weather-feels" id="pabna-feels">Feels like --°C</div>
+      <div class="weather-card">
+        <div class="weather-top">
+          <div class="weather-city">PABNA, BANGLADESH</div>
+          <div class="weather-icon" id="pabna-icon">🌤️</div>
         </div>
-        <div>
-          <div class="weather-meta" id="pabna-desc">Loading...</div>
-          <div class="weather-hilo" id="pabna-hilo">H: --° L: --°</div>
+        <div class="weather-temperature" id="pabna-temp">--°</div>
+        <div class="weather-description" id="pabna-desc">Loading weather...</div>
+        <div class="weather-details">
+          <span>Feels <strong id="pabna-feels">--°C</strong></span>
+          <span>High <strong id="pabna-high">--°</strong></span>
+          <span>Low <strong id="pabna-low">--°</strong></span>
         </div>
+        <div class="weather-status" id="pabna-weather-status">Updating...</div>
       </div>
+
+    </div>
+  </section>
+
+  <!-- BOTTOM: PRAYER TIMES -->
+  <section class="prayer-section">
+
+    <div class="prayer-heading">
+      <div class="section-label">WINDSOR PRAYER TIMES</div>
+      <div class="prayer-date" id="prayer-date">Loading...</div>
     </div>
 
-    <!-- BOTTOM: LOCAL PRAYER START TIMES (HANAFI ASR) -->
-    <div>
-      <div class="label-tag" id="prayer-header">Prayer Start Times (Windsor • Hanafi Asr)</div>
-      <div class="prayer-grid" id="prayer-grid">
-        <div class="prayer-card"><div class="prayer-name">Fajr</div><div class="prayer-time">--:--</div></div>
-        <div class="prayer-card"><div class="prayer-name">Dhuhr</div><div class="prayer-time">--:--</div></div>
-        <div class="prayer-card"><div class="prayer-name">Asr</div><div class="prayer-time">--:--</div></div>
-        <div class="prayer-card"><div class="prayer-name">Maghrib</div><div class="prayer-time">--:--</div></div>
-        <div class="prayer-card"><div class="prayer-name">Isha</div><div class="prayer-time">--:--</div></div>
+    <div class="prayer-grid" id="prayer-grid">
+
+      <div class="prayer-card" data-prayer="Fajr">
+        <div class="prayer-name">Fajr</div>
+        <div class="prayer-time">--:--</div>
+        <div class="prayer-indicator"></div>
       </div>
+
+      <div class="prayer-card" data-prayer="Dhuhr">
+        <div class="prayer-name">Dhuhr</div>
+        <div class="prayer-time">--:--</div>
+        <div class="prayer-indicator"></div>
+      </div>
+
+      <div class="prayer-card" data-prayer="Asr">
+        <div class="prayer-name">Asr</div>
+        <div class="prayer-time">--:--</div>
+        <div class="prayer-indicator"></div>
+      </div>
+
+      <div class="prayer-card" data-prayer="Maghrib">
+        <div class="prayer-name">Maghrib</div>
+        <div class="prayer-time">--:--</div>
+        <div class="prayer-indicator"></div>
+      </div>
+
+      <div class="prayer-card" data-prayer="Isha">
+        <div class="prayer-name">Isha</div>
+        <div class="prayer-time">--:--</div>
+        <div class="prayer-indicator"></div>
+      </div>
+
     </div>
-  </div>
+  </section>
 
-  <script>
-    const CONFIG = {
-      local: {
-        name: "Windsor",
-        lat: 42.3149,
-        lon: -83.0364,
-        timeZone: "America/Toronto"
-      },
-      pabna: {
-        name: "Pabna",
-        lat: 24.0064,
-        lon: 89.2372,
-        timeZone: "Asia/Dhaka"
-      },
-      // ISNA (2) for North America Fajr/Isha angles + Hanafi (1) for Bangladesh-style Asr
-      prayerMethod: 2,
-      asrSchool: 1
-    };
+  <footer class="footer">
+    <span><span class="status-dot"></span>ALWAYS ON DISPLAY</span>
+    <span id="last-updated">INITIALIZING</span>
+  </footer>
 
-    // 1. AMOLED Burn-In Protection
-    const wrapper = document.getElementById("oled-wrapper");
-    const shifts = [[0, 0], [3, 2], [-3, 2], [2, -3], [-2, -2], [4, 0], [-4, 0], [0, 3], [0, -3]];
-    let shiftIdx = 0;
-    setInterval(() => {
-      shiftIdx = (shiftIdx + 1) % shifts.length;
-      wrapper.style.transform = `translate(${shifts[shiftIdx][0]}px, ${shifts[shiftIdx][1]}px)`;
-    }, 120000);
+</div>
 
-    // 2. Live Dual Clocks
-    function updateClocks() {
-      const now = new Date();
-      const getPart = (parts, type) => (parts.find(p => p.type === type) || {}).value || "";
+<script>
+"use strict";
 
-      const localParts = new Intl.DateTimeFormat("en-US", {
-        timeZone: CONFIG.local.timeZone,
+/* =====================================
+   CONFIGURATION
+===================================== */
+
+const CONFIG = {
+  windsor: {
+    latitude: 42.3149,
+    longitude: -83.0364,
+    timezone: "America/Toronto",
+    element: "windsor"
+  },
+
+  pabna: {
+    latitude: 24.0064,
+    longitude: 89.2372,
+    timezone: "Asia/Dhaka",
+    element: "pabna"
+  },
+
+  prayer: {
+    latitude: 42.3149,
+    longitude: -83.0364,
+    timezone: "America/Toronto",
+    method: 2,
+    school: 1
+  },
+
+  weatherRefresh: 15 * 60 * 1000,
+  prayerRefresh: 60 * 60 * 1000,
+  clockRefresh: 1000,
+  shiftInterval: 2 * 60 * 1000
+};
+
+/* =====================================
+   DATE AND TIME HELPERS
+===================================== */
+
+function getDateParts(timezone) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: timezone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const result = {};
+
+  parts.forEach(part => {
+    if (part.type !== "literal") {
+      result[part.type] = part.value;
+    }
+  });
+
+  return result;
+}
+
+function getLocalDateString(timezone) {
+  const p = getDateParts(timezone);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+function formatTime(date, timezone, includeSeconds = false) {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: timezone,
+    hour: "numeric",
+    minute: "2-digit",
+    ...(includeSeconds ? { second: "2-digit" } : {}),
+    hour12: true
+  }).format(date);
+}
+
+function updateClocks() {
+  const now = new Date();
+
+  // Windsor clock with live seconds
+  const windsorParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: CONFIG.windsor.timezone,
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true
+  }).formatToParts(now);
+
+  const getPart = (parts, type) =>
+    parts.find(p => p.type === type)?.value || "";
+
+  const hour = getPart(windsorParts, "hour");
+  const minute = getPart(windsorParts, "minute");
+  const second = getPart(windsorParts, "second");
+  const dayPeriod = getPart(windsorParts, "dayPeriod");
+
+  document.getElementById("windsor-time").innerHTML =
+    `${hour}:${minute}<span class="seconds">:${second}</span><span class="ampm">${dayPeriod}</span>`;
+
+  document.getElementById("windsor-date").textContent =
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: CONFIG.windsor.timezone,
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    }).format(now);
+
+  // Dhaka clock
+  const dhakaParts = new Intl.DateTimeFormat("en-US", {
+    timeZone: CONFIG.pabna.timezone,
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  }).formatToParts(now);
+
+  const dhakaHour = getPart(dhakaParts, "hour");
+  const dhakaMinute = getPart(dhakaParts, "minute");
+  const dhakaPeriod = getPart(dhakaParts, "dayPeriod");
+
+  document.getElementById("dhaka-time").innerHTML =
+    `${dhakaHour}:${dhakaMinute}<span class="ampm">${dhakaPeriod}</span>`;
+
+  document.getElementById("dhaka-date").textContent =
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: CONFIG.pabna.timezone,
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    }).format(now);
+}
+
+/* =====================================
+   WEATHER
+===================================== */
+
+function getWeatherDescription(code) {
+  const weather = {
+    0: ["Clear sky", "☀️"],
+    1: ["Mainly clear", "🌤️"],
+    2: ["Partly cloudy", "⛅"],
+    3: ["Overcast", "☁️"],
+    45: ["Foggy", "🌫️"],
+    48: ["Rime fog", "🌫️"],
+    51: ["Light drizzle", "🌦️"],
+    53: ["Moderate drizzle", "🌦️"],
+    55: ["Dense drizzle", "🌧️"],
+    56: ["Freezing drizzle", "🌧️"],
+    57: ["Heavy freezing drizzle", "🌧️"],
+    61: ["Light rain", "🌦️"],
+    63: ["Moderate rain", "🌧️"],
+    65: ["Heavy rain", "🌧️"],
+    66: ["Freezing rain", "🌧️"],
+    67: ["Heavy freezing rain", "🌧️"],
+    71: ["Light snowfall", "🌨️"],
+    73: ["Moderate snowfall", "❄️"],
+    75: ["Heavy snowfall", "❄️"],
+    77: ["Snow grains", "❄️"],
+    80: ["Rain showers", "🌦️"],
+    81: ["Moderate showers", "🌧️"],
+    82: ["Heavy showers", "⛈️"],
+    85: ["Snow showers", "🌨️"],
+    86: ["Heavy snow showers", "❄️"],
+    95: ["Thunderstorm", "⛈️"],
+    96: ["Thunderstorm with hail", "⛈️"],
+    99: ["Severe thunderstorm", "⛈️"]
+  };
+
+  return weather[code] || ["Unknown conditions", "🌡️"];
+}
+
+async function loadWeather(config) {
+  const prefix = config.element;
+
+  const url = new URL("https://api.open-meteo.com/v1/forecast");
+
+  url.search = new URLSearchParams({
+    latitude: config.latitude,
+    longitude: config.longitude,
+    current: "temperature_2m,apparent_temperature,weather_code",
+    daily: "temperature_2m_max,temperature_2m_min",
+    timezone: config.timezone,
+    forecast_days: "1"
+  }).toString();
+
+  try {
+    const response = await fetch(url.toString(), {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Weather API error");
+    }
+
+    const data = await response.json();
+
+    const current = data.current;
+    const daily = data.daily;
+
+    const [description, icon] =
+      getWeatherDescription(current.weather_code);
+
+    document.getElementById(prefix + "-temp").textContent =
+      `${Math.round(current.temperature_2m)}°C`;
+
+    document.getElementById(prefix + "-feels").textContent =
+      `${Math.round(current.apparent_temperature)}°C`;
+
+    document.getElementById(prefix + "-high").textContent =
+      `${Math.round(daily.temperature_2m_max[0])}°`;
+
+    document.getElementById(prefix + "-low").textContent =
+      `${Math.round(daily.temperature_2m_min[0])}°`;
+
+    document.getElementById(prefix + "-desc").textContent =
+      description;
+
+    document.getElementById(prefix + "-icon").textContent =
+      icon;
+
+    document.getElementById(prefix + "-weather-status").textContent =
+      "Updated " + new Intl.DateTimeFormat("en-US", {
+        timeZone: config.timezone,
         hour: "numeric",
         minute: "2-digit",
-        second: "2-digit",
         hour12: true
-      }).formatToParts(now);
+      }).format(new Date());
 
-      document.getElementById("local-time").textContent = `${getPart(localParts, "hour")}:${getPart(localParts, "minute")}`;
-      document.getElementById("local-seconds").textContent = getPart(localParts, "second");
-      document.getElementById("local-ampm").textContent = getPart(localParts, "dayPeriod");
+  } catch (error) {
+    console.error(prefix + " weather:", error);
 
-      document.getElementById("local-date").textContent = new Intl.DateTimeFormat("en-US", {
-        timeZone: CONFIG.local.timeZone,
-        weekday: "long",
+    document.getElementById(prefix + "-weather-status").textContent =
+      "Weather temporarily unavailable";
+  }
+}
+
+/* =====================================
+   PRAYER TIMES
+===================================== */
+
+const prayerNames = [
+  "Fajr",
+  "Dhuhr",
+  "Asr",
+  "Maghrib",
+  "Isha"
+];
+
+let prayerTimes = null;
+let prayerDate = null;
+
+function normalizePrayerTime(value) {
+  // Aladhan may include timezone annotations such as "(EST)".
+  const match = String(value).match(/(\d{1,2}):(\d{2})/);
+
+  if (!match) return null;
+
+  return {
+    hour: Number(match[1]),
+    minute: Number(match[2])
+  };
+}
+
+function to12Hour(time) {
+  const parsed = normalizePrayerTime(time);
+
+  if (!parsed) return "--:--";
+
+  const suffix = parsed.hour >= 12 ? "PM" : "AM";
+  const hour = parsed.hour % 12 || 12;
+
+  return `${hour}:${String(parsed.minute).padStart(2, "0")} ${suffix}`;
+}
+
+async function loadPrayerTimes() {
+  const today = getLocalDateString(CONFIG.prayer.timezone);
+  const [year, month, day] = today.split("-");
+
+  const formattedDate = `${day}-${month}-${year}`;
+
+  const url = new URL(
+    `https://api.aladhan.com/v1/timings/${formattedDate}`
+  );
+
+  url.search = new URLSearchParams({
+    latitude: CONFIG.prayer.latitude,
+    longitude: CONFIG.prayer.longitude,
+    method: CONFIG.prayer.method,
+    school: CONFIG.prayer.school
+  }).toString();
+
+  try {
+    const response = await fetch(url.toString(), {
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Prayer API error");
+    }
+
+    const result = await response.json();
+
+    if (result.code !== 200 || !result.data?.timings) {
+      throw new Error("Invalid prayer response");
+    }
+
+    prayerTimes = {};
+
+    prayerNames.forEach(name => {
+      prayerTimes[name] = result.data.timings[name];
+    });
+
+    prayerDate = today;
+
+    document.getElementById("prayer-date").textContent =
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: CONFIG.prayer.timezone,
         month: "short",
         day: "numeric",
         year: "numeric"
-      }).format(now);
+      }).format(new Date());
 
-      const dhakaParts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Dhaka",
-        hour: "numeric",
-        minute: "2-digit",
-        hour12: true
-      }).formatToParts(now);
+    prayerNames.forEach(name => {
+      const card = document.querySelector(
+        `[data-prayer="${name}"]`
+      );
 
-      document.getElementById("dhaka-time").textContent = `${getPart(dhakaParts, "hour")}:${getPart(dhakaParts, "minute")}`;
-      document.getElementById("dhaka-ampm").textContent = getPart(dhakaParts, "dayPeriod");
+      card.querySelector(".prayer-time").textContent =
+        to12Hour(prayerTimes[name]);
+    });
 
-      document.getElementById("dhaka-date").textContent = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Dhaka",
-        weekday: "short",
-        month: "short",
-        day: "numeric"
-      }).format(now);
+    updateNextPrayer();
+
+  } catch (error) {
+    console.error("Prayer times:", error);
+    document.getElementById("prayer-date").textContent =
+      "Prayer times unavailable";
+  }
+}
+
+function getMinutes(time) {
+  const parsed = normalizePrayerTime(time);
+
+  if (!parsed) return null;
+
+  return parsed.hour * 60 + parsed.minute;
+}
+
+function updateNextPrayer() {
+  if (!prayerTimes) return;
+
+  const currentDate = getLocalDateString(CONFIG.prayer.timezone);
+
+  // Refresh automatically when Windsor crosses midnight.
+  if (currentDate !== prayerDate) {
+    loadPrayerTimes();
+    return;
+  }
+
+  const now = new Date();
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: CONFIG.prayer.timezone,
+    hour: "2-digit",
+    minute: "2-digit"
+  }).formatToParts(now);
+
+  const hour = Number(parts.find(p => p.type === "hour").value);
+  const minute = Number(parts.find(p => p.type === "minute").value);
+
+  const currentMinutes = hour * 60 + minute;
+
+  let nextPrayer = null;
+
+  for (const name of prayerNames) {
+    const prayerMinute = getMinutes(prayerTimes[name]);
+
+    if (prayerMinute !== null && prayerMinute > currentMinutes) {
+      nextPrayer = name;
+      break;
     }
-    setInterval(updateClocks, 1000);
+  }
+
+  // After Isha, the next prayer is tomorrow's Fajr.
+  if (!nextPrayer) {
+    nextPrayer = "Fajr";
+  }
+
+  prayerNames.forEach(name => {
+    const card = document.querySelector(
+      `[data-prayer="${name}"]`
+    );
+
+    const indicator = card.querySelector(".prayer-indicator");
+
+    const isNext = name === nextPrayer;
+
+    card.classList.toggle("next", isNext);
+
+    indicator.textContent = isNext ? "NEXT PRAYER" : "";
+  });
+}
+
+/* =====================================
+   AMOLED BURN-IN PROTECTION
+===================================== */
+
+function pixelShift() {
+  const dashboard = document.getElementById("dashboard");
+
+  const x = Math.round(Math.random() * 6 - 3);
+  const y = Math.round(Math.random() * 6 - 3);
+
+  dashboard.style.transform =
+    `translate(${x}px, ${y}px)`;
+}
+
+/* =====================================
+   STATUS
+===================================== */
+
+function updateStatus() {
+  document.getElementById("last-updated").textContent =
+    "LIVE • " +
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: CONFIG.windsor.timezone,
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    }).format(new Date());
+}
+
+/* =====================================
+   INITIALIZATION
+===================================== */
+
+function refreshAll() {
+  loadWeather(CONFIG.windsor);
+  loadWeather(CONFIG.pabna);
+  loadPrayerTimes();
+  updateStatus();
+}
+
+// Start clocks immediately.
+updateClocks();
+
+// Fetch API data.
+refreshAll();
+
+// Clocks: every second.
+setInterval(updateClocks, CONFIG.clockRefresh);
+
+// Weather: every 15 minutes.
+setInterval(() => {
+  loadWeather(CONFIG.windsor);
+  loadWeather(CONFIG.pabna);
+}, CONFIG.weatherRefresh);
+
+// Prayer data: hourly.
+setInterval(loadPrayerTimes, CONFIG.prayerRefresh);
+
+// Highlight next prayer every 15 seconds.
+setInterval(updateNextPrayer, 15000);
+
+// Update footer.
+setInterval(updateStatus, 60000);
+
+// Shift pixels every two minutes.
+setInterval(pixelShift, CONFIG.shiftInterval);
+
+// Refresh when returning to the dashboard.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
     updateClocks();
+    refreshAll();
+    pixelShift();
+  }
+});
 
-    // 3. Weather with Real Feel (Open-Meteo)
-const weatherCodes = {
-0: "Clear Sky", 1: "Mainly Clear", 2: "Partly Cloudy", 3: "Overcast",
-45: "Fog", 48: "Rime Fog", 51: "Light Drizzle", 53: "Drizzle", 55: "Dense Drizzle",
-61: "Light Rain", 63: "Rain", 65: "Heavy Rain", 71: "Light Snow", 73: "Snow",
-75: "Heavy Snow", 80: "Rain Showers", 81: "Showers", 82: "Heavy Showers", 95: "Thunderstorm"
-};
-async function loadWeather(loc, prefix) {
-try {
-const url = https://open-meteo.com{loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(loc.timeZone)};
-const res = await fetch(url);
-const data = await res.json();
-const temp = Math.round(data.current.temperature_2m);
-const feels = Math.round(data.current.apparent_temperature);
-const max = Math.round(data.daily.temperature_2m_max[0]);
-const min = Math.round(data.daily.temperature_2m_min[0]);
-const code = data.current.weather_code;
-document.getElementById(${prefix}-temp).textContent = ${temp}°C;
-document.getElementById(${prefix}-feels).textContent = Feels like ${feels}°C;
-document.getElementById(${prefix}-desc).textContent = weatherCodes[code] || "Updated";
-document.getElementById(${prefix}-hilo).textContent = H: ${max}°  L: ${min}°;
-} catch (e) {
-document.getElementById(${prefix}-desc).textContent = "Offline";
-}
-}
-function refreshAllWeather() {
-loadWeather(CONFIG.local, "local");
-loadWeather(CONFIG.pabna, "pabna");
-}
-refreshAllWeather();
-setInterval(refreshAllWeather, 15 * 60 * 1000);
-// 4. Local Prayer Start Times (Aladhan API)
-let cachedTimings = null;
-function to12Hour(time24) {
-const clean = time24.split(" ")[0];
-let [h, m] = clean.split(":").map(Number);
-const ampm = h >= 12 ? "PM" : "AM";
-h = h % 12 || 12;
-return ${h}:${String(m).padStart(2, "0")} ${ampm};
-}
-function renderPrayers() {
-if (!cachedTimings) return;
-const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
-const parts = new Intl.DateTimeFormat("en-US", {
-timeZone: CONFIG.local.timeZone,
-hour: "numeric",
-minute: "numeric",
-hour12: false
-}).formatToParts(new Date());
-const curH = Number((parts.find(p => p.type === "hour") || {}).value || 0);
-const curM = Number((parts.find(p => p.type === "minute") || {}).value || 0);
-const nowMins = curH * 60 + curM;
-let nextPrayer = "Fajr";
-for (const name of prayers) {
-const [h, m] = cachedTimings[name].split(" ")[0].split(":").map(Number);
-if (h * 60 + m > nowMins) {
-nextPrayer = name;
-break;
-}
-}
-document.getElementById("prayer-grid").innerHTML = prayers.map(name => <div class="prayer-card ${name === nextPrayer ? "active" : ""}"> <div class="prayer-name">${name}</div> <div class="prayer-time">${to12Hour(cachedTimings[name])}</div> </div>).join("");
-}
-async function fetchPrayers() {
-try {
-const today = new Date();
-const dd = String(today.getDate()).padStart(2, "0");
-const mm = String(today.getMonth() + 1).padStart(2, "0");
-const yyyy = today.getFullYear();
-const url = https://aladhan.com{dd}-${mm}-${yyyy}?latitude=${CONFIG.local.lat}&longitude=${CONFIG.local.lon}&method=${CONFIG.prayerMethod}&school=${CONFIG.asrSchool};
-const res = await fetch(url);
-const data = await res.json();
-cachedTimings = data.data.timings;
-document.getElementById("prayer-header").textContent =
-Prayer Start Times (Windsor) • ${data.data.date.hijri.day} ${data.data.date.hijri.month.en};
-renderPrayers();
-} catch (e) {
-document.getElementById("prayer-header").textContent = "Prayer Times (Offline)";
-}
-}
-fetchPrayers();
-setInterval(renderPrayers, 60 * 1000);
-setInterval(fetchPrayers, 60 * 60 * 1000);
+// Keep the display awake when supported.
+let wakeLock = null;
 
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator) {
+      wakeLock = await navigator.wakeLock.request("screen");
+    }
+  } catch (error) {
+    console.log("Wake Lock unavailable:", error.message);
+  }
+}
+
+requestWakeLock();
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    requestWakeLock();
+  }
+});
+
+</script>
+</body>
+</html>
