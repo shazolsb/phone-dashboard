@@ -1,1 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>AMOLED Desk Dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Container shifts by a few pixels every 2 minutes to prevent AMOLED burn-in */
+    #oled-wrapper {
+      width: 100%;
+      height: 100%;
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 1.5s ease-in-out;
+    }
+
+    /* Top Row: Clock + Weather */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .clock-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    #clock-time {
+      font-size: clamp(3.4rem, 11vw, 6.2rem);
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #clock-seconds {
+      font-size: clamp(1.3rem, 3.5vw, 2.2rem);
+      font-weight: 400;
+      color: #6b7280;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #clock-ampm {
+      font-size: clamp(1.1rem, 3vw, 1.8rem);
+      font-weight: 600;
+      color: #9ca3af;
+      margin-left: 4px;
+    }
+
+    #clock-date {
+      margin-top: 6px;
+      font-size: clamp(0.95rem, 2.5vw, 1.25rem);
+      color: #9ca3af;
+      letter-spacing: 0.3px;
+    }
+
+    .weather-box {
+      text-align: right;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 150px;
+    }
+
+    #weather-temp {
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 700;
+      color: #38bdf8;
+      line-height: 1.1;
+    }
+
+    #weather-desc {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    #weather-hi-lo {
+      font-size: 0.8rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    /* Middle Row: Prayer Times */
+    .section-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .prayer-card {
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      transition: border-color 0.3s, background-color 0.3s;
+    }
+
+    .prayer-card.active {
+      border-color: #10b981;
+      background-color: #03150e;
+    }
+
+    .prayer-name {
+      font-size: 0.78rem;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .prayer-card.active .prayer-name {
+      color: #34d399;
+      font-weight: 700;
+    }
+
+    .prayer-time {
+      margin-top: 4px;
+      font-size: clamp(0.95rem, 2.8vw, 1.3rem);
+      font-weight: 600;
+      color: #f3f4f6;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prayer-card.active .prayer-time {
+      color: #ffffff;
+    }
+
+    /* Bottom Row: Stock Quotes */
+    .stocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+    }
+
+    .stock-card {
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stock-symbol {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f9fafb;
+    }
+
+    .stock-price {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stock-change {
+      font-size: 0.78rem;
+      text-align: right;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .up { color: #34d399; }
+    .down { color: #f87171; }
+    .neutral { color: #9ca3af; }
+
+    /* Portrait mobile adjustments */
+    @media (max-width: 520px) {
+      .prayer-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .weather-box {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="oled-wrapper">
+    <!-- TOP: CLOCK & WEATHER -->
+    <div class="top-bar">
+      <div class="clock-box">
+        <div class="time-row">
+          <span id="clock-time">12:00</span>
+          <div>
+            <span id="clock-seconds">00</span>
+            <span id="clock-ampm">AM</span>
+          </div>
+        </div>
+        <div id="clock-date">Loading date...</div>
+      </div>
+
+      <div class="weather-box">
+        <div>
+          <div id="weather-temp">--°</div>
+          <div id="weather-desc">Loading weather...</div>
+        </div>
+        <div id="weather-hi-lo">H: --° L: --°</div>
+      </div>
+    </div>
+
+    <!-- MIDDLE: PRAYER TIMES -->
+    <div>
+      <div class="section-title" id="prayer-header">Prayer Times</div>
+      <div class="prayer-grid" id="prayer-grid">
+        <div class="prayer-card"><div class="prayer-name">Fajr</div><div class="prayer-time">--:--</div></div>
+        <div class="prayer-card"><div class="prayer-name">Dhuhr</div><div class="prayer-time">--:--</div></div>
+        <div class="prayer-card"><div class="prayer-name">Asr</div><div class="prayer-time">--:--</div></div>
+        <div class="prayer-card"><div class="prayer-name">Maghrib</div><div class="prayer-time">--:--</div></div>
+        <div class="prayer-card"><div class="prayer-name">Isha</div><div class="prayer-time">--:--</div></div>
+      </div>
+    </div>
+
+    <!-- BOTTOM: STOCKS -->
+    <div>
+      <div class="section-title">Market Watch</div>
+      <div class="stocks-grid" id="stocks-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. USER CONFIGURATION (EDIT THIS SECTION)
+    // ==========================================
+    const CONFIG = {
+      // Location (Default: Windsor, ON)
+      latitude: 42.3149,
+      longitude: -83.0364,
+      tempUnit: "celsius", // "celsius" or "fahrenheit"
+
+      // Aladhan Prayer Settings
+      // Method: 2 = ISNA (North America), 3 = MWL, 4 = Makkah, 5 = Egypt
+      prayerMethod: 2,
+      // School: 0 = Standard (Shafi/Maliki/Hanbali), 1 = Hanafi
+      asrSchool: 0,
+      use12HourClock: true,
+
+      // Stocks via Finnhub (Get a free API key at https://finnhub.io)
+      finnhubApiKey: "YOUR_FINNHUB_API_KEY",
+      stockSymbols: ["AAPL", "NVDA", "MSFT", "TSLA"]
+    };
+
+    // ==========================================
+    // 2. AMOLED BURN-IN PROTECTION (PIXEL SHIFT)
+    // ==========================================
+    const wrapper = document.getElementById("oled-wrapper");
+    const shiftOffsets = [, [3, 2], [-3, 2], [2, -3], [-2, -2], [4, 0], [-4, 0], [0, 3], [0, -3]
+    ];
+    let shiftIndex = 0;
+
+    setInterval(() => {
+      shiftIndex = (shiftIndex + 1) % shiftOffsets.length;
+      const [x, y] = shiftOffsets[shiftIndex];
+      wrapper.style.transform = `translate(${x}px, ${y}px)`;
+    }, 120000); // Shifts every 2 minutes
+
+    // ==========================================
+    // 3. LIVE CLOCK
+    // ==========================================
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, "0");
+      const seconds = String(now.getSeconds()).padStart(2, "0");
+
+      if (CONFIG.use12HourClock) {
+        const ampm = hours >= 12 ? "PM" : "AM";
+        hours = hours % 12 || 12;
+        document.getElementById("clock-ampm").textContent = ampm;
+      } else {
+        hours = String(hours).padStart(2, "0");
+        document.getElementById("clock-ampm").textContent = "";
+      }
+
+      document.getElementById("clock-time").textContent = `${hours}:${minutes}`;
+      document.getElementById("clock-seconds").textContent = seconds;
+
+      const dateOptions = { weekday: "long", month: "short", day: "numeric", year: "numeric" };
+      document.getElementById("clock-date").textContent = now.toLocaleDateString("en-US", dateOptions);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ==========================================
+    // 4. WEATHER (OPEN-METEO FREE API)
+    // ==========================================
+    const weatherCodes = {
+      0: "Clear Sky", 1: "Mainly Clear", 2: "Partly Cloudy", 3: "Overcast",
+      45: "Fog", 48: "Depositing Rime Fog",
+      51: "Light Drizzle", 53: "Drizzle", 55: "Dense Drizzle",
+      61: "Light Rain", 63: "Rain", 65: "Heavy Rain",
+      71: "Light Snow", 73: "Snow", 75: "Heavy Snow",
+      80: "Rain Showers", 81: "Moderate Showers", 82: "Violent Showers",
+      95: "Thunderstorm"
+    };
+
+    async function fetchWeather() {
+      try {
+        const url = `https://open-meteo.com{CONFIG.latitude}&longitude=${CONFIG.longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&temperature_unit=${CONFIG.tempUnit}&timezone=auto`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const currentTemp = Math.round(data.current.temperature_2m);
+        const maxTemp = Math.round(data.daily.temperature_2m_max[0]);
+        const minTemp = Math.round(data.daily.temperature_2m_min[0]);
+        const code = data.current.weather_code;
