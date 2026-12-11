@@ -362,3 +362,86 @@
     setInterval(updateClocks, 1000);
     updateClocks();
 
+    // 3. Weather with Real Feel (Open-Meteo)
+const weatherCodes = {
+0: "Clear Sky", 1: "Mainly Clear", 2: "Partly Cloudy", 3: "Overcast",
+45: "Fog", 48: "Rime Fog", 51: "Light Drizzle", 53: "Drizzle", 55: "Dense Drizzle",
+61: "Light Rain", 63: "Rain", 65: "Heavy Rain", 71: "Light Snow", 73: "Snow",
+75: "Heavy Snow", 80: "Rain Showers", 81: "Showers", 82: "Heavy Showers", 95: "Thunderstorm"
+};
+async function loadWeather(loc, prefix) {
+try {
+const url = https://open-meteo.com{loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=${encodeURIComponent(loc.timeZone)};
+const res = await fetch(url);
+const data = await res.json();
+const temp = Math.round(data.current.temperature_2m);
+const feels = Math.round(data.current.apparent_temperature);
+const max = Math.round(data.daily.temperature_2m_max[0]);
+const min = Math.round(data.daily.temperature_2m_min[0]);
+const code = data.current.weather_code;
+document.getElementById(${prefix}-temp).textContent = ${temp}°C;
+document.getElementById(${prefix}-feels).textContent = Feels like ${feels}°C;
+document.getElementById(${prefix}-desc).textContent = weatherCodes[code] || "Updated";
+document.getElementById(${prefix}-hilo).textContent = H: ${max}°  L: ${min}°;
+} catch (e) {
+document.getElementById(${prefix}-desc).textContent = "Offline";
+}
+}
+function refreshAllWeather() {
+loadWeather(CONFIG.local, "local");
+loadWeather(CONFIG.pabna, "pabna");
+}
+refreshAllWeather();
+setInterval(refreshAllWeather, 15 * 60 * 1000);
+// 4. Local Prayer Start Times (Aladhan API)
+let cachedTimings = null;
+function to12Hour(time24) {
+const clean = time24.split(" ")[0];
+let [h, m] = clean.split(":").map(Number);
+const ampm = h >= 12 ? "PM" : "AM";
+h = h % 12 || 12;
+return ${h}:${String(m).padStart(2, "0")} ${ampm};
+}
+function renderPrayers() {
+if (!cachedTimings) return;
+const prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+const parts = new Intl.DateTimeFormat("en-US", {
+timeZone: CONFIG.local.timeZone,
+hour: "numeric",
+minute: "numeric",
+hour12: false
+}).formatToParts(new Date());
+const curH = Number((parts.find(p => p.type === "hour") || {}).value || 0);
+const curM = Number((parts.find(p => p.type === "minute") || {}).value || 0);
+const nowMins = curH * 60 + curM;
+let nextPrayer = "Fajr";
+for (const name of prayers) {
+const [h, m] = cachedTimings[name].split(" ")[0].split(":").map(Number);
+if (h * 60 + m > nowMins) {
+nextPrayer = name;
+break;
+}
+}
+document.getElementById("prayer-grid").innerHTML = prayers.map(name => <div class="prayer-card ${name === nextPrayer ? "active" : ""}"> <div class="prayer-name">${name}</div> <div class="prayer-time">${to12Hour(cachedTimings[name])}</div> </div>).join("");
+}
+async function fetchPrayers() {
+try {
+const today = new Date();
+const dd = String(today.getDate()).padStart(2, "0");
+const mm = String(today.getMonth() + 1).padStart(2, "0");
+const yyyy = today.getFullYear();
+const url = https://aladhan.com{dd}-${mm}-${yyyy}?latitude=${CONFIG.local.lat}&longitude=${CONFIG.local.lon}&method=${CONFIG.prayerMethod}&school=${CONFIG.asrSchool};
+const res = await fetch(url);
+const data = await res.json();
+cachedTimings = data.data.timings;
+document.getElementById("prayer-header").textContent =
+Prayer Start Times (Windsor) • ${data.data.date.hijri.day} ${data.data.date.hijri.month.en};
+renderPrayers();
+} catch (e) {
+document.getElementById("prayer-header").textContent = "Prayer Times (Offline)";
+}
+}
+fetchPrayers();
+setInterval(renderPrayers, 60 * 1000);
+setInterval(fetchPrayers, 60 * 60 * 1000);
+
