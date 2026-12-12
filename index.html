@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -117,6 +116,7 @@ body {
   padding:clamp(13px,2.3vw,23px);
   min-width:0;
   overflow:hidden;
+  transition:background .45s ease,border-color .45s ease,color .45s ease;
 }
 
 .location-card.primary {
@@ -246,102 +246,193 @@ body {
   margin-top:9px;
 }
 
-/* SUNRISE AND SUNSET */
+/* DAYLIGHT TIMELINE */
 
-.sun-section {
+.daylight-section {
   margin-top:18px;
   padding-top:13px;
   border-top:1px solid #27312a;
 }
 
-.sun-top {
+.daylight-top {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin-bottom:3px;
+  margin-bottom:5px;
 }
 
-.sun-title {
+.daylight-title {
   font-size:9px;
   color:var(--muted);
   letter-spacing:1.8px;
   font-weight:600;
 }
 
-.sun-state {
+.daylight-state {
   color:var(--gold);
   font-size:9px;
   letter-spacing:.5px;
+  text-align:right;
 }
 
-.sun-visual {
+.daylight-visual {
   width:100%;
   display:block;
-  height:75px;
+  height:38px;
   overflow:visible;
 }
 
-.sun-arc {
-  fill:none;
-  stroke:#3c483e;
-  stroke-width:2;
-  stroke-dasharray:4 4;
+.daylight-track {
+  stroke:#59645e;
+  stroke-width:3;
+  stroke-linecap:round;
+  opacity:.35;
 }
 
-.sun-horizon {
-  stroke:#414d43;
+.daylight-progress {
+  stroke:#d8ad62;
+  stroke-width:3;
+  stroke-linecap:round;
+}
+
+.daylight-endpoint {
+  fill:#84918a;
+  opacity:.75;
+}
+
+.daylight-marker {
+  fill:#e4b95f;
+  stroke:#fff0c8;
   stroke-width:1.5;
+  filter:drop-shadow(0 0 4px rgba(228,185,95,.4));
 }
 
-.sun-glow {
-  fill:var(--gold);
-  opacity:.12;
-}
-
-.sun-disc {
-  fill:#f5ca69;
-  stroke:#ffe8a5;
-  stroke-width:1;
-  filter:drop-shadow(0 0 7px rgba(255,205,100,.65));
-}
-
-.sun-night {
-  fill:#b7c6e6;
-  filter:drop-shadow(0 0 5px rgba(183,198,230,.4));
-}
-
-.sun-times {
+.daylight-times {
   display:flex;
   justify-content:space-between;
-  margin-top:-2px;
+  margin-top:-1px;
   gap:8px;
 }
 
-.sun-time-block {
+.daylight-time-block {
   display:flex;
   flex-direction:column;
   gap:3px;
 }
 
-.sun-time-block:last-child {
+.daylight-time-block:last-child {
   text-align:right;
 }
 
-.sun-time-label {
+.daylight-time-label {
   color:var(--muted);
   font-size:8px;
   letter-spacing:1px;
   text-transform:uppercase;
 }
 
-.sun-time-value {
+.daylight-time-value {
   color:#e7e9e4;
   font-size:11px;
   font-weight:500;
   font-variant-numeric:tabular-nums;
 }
 
-/* PRAYER SECTION */
+/* Muted, eye-soothing day/night surfaces. The page itself stays AMOLED black. */
+.location-card.is-day {
+  color:#20383c;
+  background:linear-gradient(145deg,#dce8e8 0%,#cbdcdd 100%);
+  border-color:#b8cacc;
+}
+
+.location-card.is-night {
+  color:#edf2f8;
+  background:linear-gradient(145deg,#1e2c3e 0%,#121d2b 100%);
+  border-color:#34465a;
+}
+
+.location-card.is-day .location-name,
+.location-card.is-day .clock-date,
+.location-card.is-day .weather-feels,
+.location-card.is-day .weather-highlow,
+.location-card.is-day .weather-updated,
+.location-card.is-day .daylight-title,
+.location-card.is-day .daylight-time-label {
+  color:#5b7173;
+}
+
+.location-card.is-day .clock-time,
+.location-card.is-day .weather-highlow strong,
+.location-card.is-day .weather-feels strong,
+.location-card.is-day .daylight-time-value {
+  color:#20383c;
+}
+
+.location-card.is-day .weather-area,
+.location-card.is-day .daylight-section {
+  border-color:#b3c7c8;
+}
+
+.location-card.is-day .location-tag {
+  color:#426e66;
+}
+
+.location-card.is-day .weather-description {
+  color:#426e66;
+}
+
+.location-card.is-day .daylight-track {
+  stroke:#809798;
+}
+
+.location-card.is-night .location-name,
+.location-card.is-night .clock-date,
+.location-card.is-night .weather-feels,
+.location-card.is-night .weather-highlow,
+.location-card.is-night .weather-updated,
+.location-card.is-night .daylight-title,
+.location-card.is-night .daylight-time-label {
+  color:#aebdce;
+}
+
+.location-card.is-night .clock-time,
+.location-card.is-night .weather-highlow strong,
+.location-card.is-night .weather-feels strong,
+.location-card.is-night .daylight-time-value {
+  color:#edf2f8;
+}
+
+.location-card.is-night .weather-area,
+.location-card.is-night .daylight-section {
+  border-color:#3a4a5d;
+}
+
+.location-card.is-night .location-tag,
+.location-card.is-night .weather-description {
+  color:#a9c8d7;
+}
+
+.location-card.is-night .daylight-track {
+  stroke:#8493a5;
+}
+
+.weather-icon {
+  width:54px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  margin-bottom:1px;
+}
+
+.weather-icon svg {
+  display:block;
+  width:48px;
+  height:48px;
+  overflow:visible;
+}
+
+
 
 .prayer-section {
   background:var(--card);
@@ -523,11 +614,11 @@ body {
     padding-left:10px;
   }
 
-  .sun-section {
+  .daylight-section {
     margin-top:14px;
   }
 
-  .sun-visual {
+  .daylight-visual {
     height:72px;
   }
 
@@ -610,16 +701,16 @@ body {
     padding-left:9px;
   }
 
-  .sun-section {
+  .daylight-section {
     margin-top:9px;
     padding-top:8px;
   }
 
-  .sun-visual {
+  .daylight-visual {
     height:55px;
   }
 
-  .sun-times {
+  .daylight-times {
     margin-top:0;
   }
 
@@ -681,7 +772,7 @@ body {
           </div>
 
           <div class="weather-area">
-            <div class="weather-icon" id="primary-icon">🌤️</div>
+            <div class="weather-icon" id="primary-icon" aria-label="Weather icon"></div>
             <div class="weather-temp" id="primary-temp">--°</div>
             <div class="weather-description" id="primary-desc">Loading...</div>
             <div class="weather-feels">
@@ -698,31 +789,31 @@ body {
 
         <!-- PRIMARY SUN TRACK -->
 
-        <div class="sun-section">
-          <div class="sun-top">
-            <div class="sun-title">SUN POSITION</div>
-            <div class="sun-state" id="primary-sun-state">Calculating...</div>
+        <div class="daylight-section">
+          <div class="daylight-top">
+            <div class="daylight-title">DAYLIGHT</div>
+            <div class="daylight-state" id="primary-daylight-state">Calculating...</div>
           </div>
 
-          <svg class="sun-visual" id="primary-sun-svg"
-               viewBox="0 0 200 75"
-               role="img" aria-label="Current sun position">
-            <path class="sun-arc" d="M18 43 A82 82 0 0 1 182 43"/>
-            <line class="sun-horizon" x1="10" y1="43" x2="190" y2="43"/>
-            <circle class="sun-glow" cx="100" cy="43" r="13"
-                    id="primary-sun-glow"/>
-            <circle class="sun-disc" cx="100" cy="43" r="6"
-                    id="primary-sun-dot"/>
-          </svg>
+          <svg class="daylight-visual" viewBox="0 0 200 38"
+                role="img" aria-label="Daylight timeline">
+             <line class="daylight-track" x1="12" y1="18" x2="188" y2="18"/>
+             <line class="daylight-progress" id="primary-daylight-progress"
+                   x1="12" y1="18" x2="12" y2="18"/>
+             <circle class="daylight-endpoint" cx="12" cy="18" r="3"/>
+             <circle class="daylight-endpoint" cx="188" cy="18" r="3"/>
+             <circle class="daylight-marker" id="primary-daylight-marker"
+                     cx="12" cy="18" r="5"/>
+           </svg>
 
-          <div class="sun-times">
-            <div class="sun-time-block">
-              <span class="sun-time-label">Sunrise</span>
-              <span class="sun-time-value" id="primary-sunrise">--:--</span>
+          <div class="daylight-times">
+            <div class="daylight-time-block">
+              <span class="daylight-time-label">Sunrise</span>
+              <span class="daylight-time-value" id="primary-sunrise">--:--</span>
             </div>
-            <div class="sun-time-block">
-              <span class="sun-time-label">Sunset</span>
-              <span class="sun-time-value" id="primary-sunset">--:--</span>
+            <div class="daylight-time-block">
+              <span class="daylight-time-label">Sunset</span>
+              <span class="daylight-time-value" id="primary-sunset">--:--</span>
             </div>
           </div>
         </div>
@@ -752,7 +843,7 @@ body {
           </div>
 
           <div class="weather-area">
-            <div class="weather-icon" id="secondary-icon">🌤️</div>
+            <div class="weather-icon" id="secondary-icon" aria-label="Weather icon"></div>
             <div class="weather-temp" id="secondary-temp">--°</div>
             <div class="weather-description" id="secondary-desc">Loading...</div>
             <div class="weather-feels">
@@ -769,31 +860,31 @@ body {
 
         <!-- SECONDARY SUN TRACK -->
 
-        <div class="sun-section">
-          <div class="sun-top">
-            <div class="sun-title">SUN POSITION</div>
-            <div class="sun-state" id="secondary-sun-state">Calculating...</div>
+        <div class="daylight-section">
+          <div class="daylight-top">
+            <div class="daylight-title">DAYLIGHT</div>
+            <div class="daylight-state" id="secondary-daylight-state">Calculating...</div>
           </div>
 
-          <svg class="sun-visual" id="secondary-sun-svg"
-               viewBox="0 0 200 75"
-               role="img" aria-label="Current sun position">
-            <path class="sun-arc" d="M18 43 A82 82 0 0 1 182 43"/>
-            <line class="sun-horizon" x1="10" y1="43" x2="190" y2="43"/>
-            <circle class="sun-glow" cx="100" cy="43" r="13"
-                    id="secondary-sun-glow"/>
-            <circle class="sun-disc" cx="100" cy="43" r="6"
-                    id="secondary-sun-dot"/>
-          </svg>
+          <svg class="daylight-visual" viewBox="0 0 200 38"
+                role="img" aria-label="Daylight timeline">
+             <line class="daylight-track" x1="12" y1="18" x2="188" y2="18"/>
+             <line class="daylight-progress" id="secondary-daylight-progress"
+                   x1="12" y1="18" x2="12" y2="18"/>
+             <circle class="daylight-endpoint" cx="12" cy="18" r="3"/>
+             <circle class="daylight-endpoint" cx="188" cy="18" r="3"/>
+             <circle class="daylight-marker" id="secondary-daylight-marker"
+                     cx="12" cy="18" r="5"/>
+           </svg>
 
-          <div class="sun-times">
-            <div class="sun-time-block">
-              <span class="sun-time-label">Sunrise</span>
-              <span class="sun-time-value" id="secondary-sunrise">--:--</span>
+          <div class="daylight-times">
+            <div class="daylight-time-block">
+              <span class="daylight-time-label">Sunrise</span>
+              <span class="daylight-time-value" id="secondary-sunrise">--:--</span>
             </div>
-            <div class="sun-time-block">
-              <span class="sun-time-label">Sunset</span>
-              <span class="sun-time-value" id="secondary-sunset">--:--</span>
+            <div class="daylight-time-block">
+              <span class="daylight-time-label">Sunset</span>
+              <span class="daylight-time-value" id="secondary-sunset">--:--</span>
             </div>
           </div>
         </div>
@@ -863,7 +954,8 @@ body {
 </div>
 
 <script>
-"use strict";
+
+  "use strict";
 
 /* ==========================================
    CONFIGURATION
@@ -1228,40 +1320,131 @@ function updateClocks() {
    WEATHER AND SUN DATA
 ========================================== */
 
-function weatherDescription(code) {
-
-  const conditions = {
-    0:["Clear sky","☀️"],
-    1:["Mainly clear","🌤️"],
-    2:["Partly cloudy","⛅"],
-    3:["Overcast","☁️"],
-    45:["Foggy","🌫️"],
-    48:["Rime fog","🌫️"],
-    51:["Light drizzle","🌦️"],
-    53:["Moderate drizzle","🌦️"],
-    55:["Dense drizzle","🌧️"],
-    56:["Freezing drizzle","🌧️"],
-    57:["Heavy freezing drizzle","🌧️"],
-    61:["Light rain","🌦️"],
-    63:["Moderate rain","🌧️"],
-    65:["Heavy rain","🌧️"],
-    66:["Freezing rain","🌧️"],
-    67:["Heavy freezing rain","🌧️"],
-    71:["Light snow","🌨️"],
-    73:["Moderate snow","❄️"],
-    75:["Heavy snow","❄️"],
-    77:["Snow grains","❄️"],
-    80:["Rain showers","🌦️"],
-    81:["Moderate showers","🌧️"],
-    82:["Heavy showers","⛈️"],
-    85:["Snow showers","🌨️"],
-    86:["Heavy snow showers","❄️"],
-    95:["Thunderstorm","⛈️"],
-    96:["Thunderstorm with hail","⛈️"],
-    99:["Severe thunderstorm","⛈️"]
+function weatherDescription(code, isDay, windSpeed = 0) {
+  const descriptions = {
+    0:"Clear sky",
+    1:"Mainly clear",
+    2:"Partly cloudy",
+    3:"Overcast",
+    45:"Foggy",
+    48:"Rime fog",
+    51:"Light drizzle",
+    53:"Drizzle",
+    55:"Dense drizzle",
+    56:"Freezing drizzle",
+    57:"Heavy freezing drizzle",
+    61:"Light rain",
+    63:"Rain",
+    65:"Heavy rain",
+    66:"Freezing rain",
+    67:"Heavy freezing rain",
+    71:"Light snow",
+    73:"Snow",
+    75:"Heavy snow",
+    77:"Snow grains",
+    80:"Rain showers",
+    81:"Showers",
+    82:"Heavy showers",
+    85:"Snow showers",
+    86:"Heavy snow showers",
+    95:"Thunderstorm",
+    96:"Thunderstorm with hail",
+    99:"Severe thunderstorm"
   };
 
-  return conditions[code] || ["Unknown","🌡️"];
+  let type = "cloudy";
+
+  if (windSpeed >= 45 && [0,1,2,3].includes(Number(code))) {
+    type = "wind";
+  } else if ([95,96,99].includes(Number(code))) {
+    type = "thunder";
+  } else if ([71,73,75,77,85,86].includes(Number(code))) {
+    type = "snow";
+  } else if ([51,53,55,56,57].includes(Number(code))) {
+    type = "drizzle";
+  } else if ([61,63,65,66,67,80,81,82].includes(Number(code))) {
+    type = "rain";
+  } else if ([45,48].includes(Number(code))) {
+    type = "fog";
+  } else if (Number(code) === 0) {
+    type = isDay ? "clear-day" : "clear-night";
+  } else if ([1,2].includes(Number(code))) {
+    type = isDay ? "partly-day" : "partly-night";
+  } else if (Number(code) === 3) {
+    type = "cloudy";
+  }
+
+  return [descriptions[code] || "Weather unavailable", weatherIconMarkup(type)];
+}
+
+function weatherIconMarkup(type) {
+  const wrap = content =>
+    `<svg viewBox="0 0 64 64" role="img" aria-hidden="true"
+       xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+
+  const sun = `
+    <g fill="none" stroke="#E6B85F" stroke-width="3.2" stroke-linecap="round">
+      <path d="M27 3v6M27 45v6M3 27h6M45 27h6M10 10l4.5 4.5M39.5 39.5L44 44M10 44l4.5-4.5M39.5 14.5L44 10"/>
+    </g>
+    <circle cx="27" cy="27" r="10.5" fill="#E6B85F"/>`;
+
+  const moon = `
+    <path d="M38 8.5c-2.2 12.2 5.8 23.7 18 26.1A23 23 0 1 1 38 8.5Z"
+      fill="#D7E2F2"/>
+    <circle cx="51" cy="10" r="1.8" fill="#D7E2F2"/>
+    <circle cx="57" cy="21" r="1.2" fill="#D7E2F2"/>`;
+
+  const cloud = `
+    <path d="M16 46h31.5a10.5 10.5 0 0 0 .3-21 16 16 0 0 0-30.4-2.8A12 12 0 0 0 16 46Z"
+      fill="#91A8B8" stroke="#D9E5EC" stroke-width="2.2" stroke-linejoin="round"/>`;
+
+  switch (type) {
+    case "clear-day":
+      return wrap(sun);
+    case "clear-night":
+      return wrap(moon);
+    case "partly-day":
+      return wrap(sun + cloud);
+    case "partly-night":
+      return wrap(moon + cloud);
+    case "cloudy":
+      return wrap(cloud);
+    case "fog":
+      return wrap(cloud + `
+        <g fill="none" stroke="#B6C6D0" stroke-width="3" stroke-linecap="round">
+          <path d="M10 52h42M16 58h31"/>
+        </g>`);
+    case "drizzle":
+      return wrap(cloud + `
+        <g fill="none" stroke="#83C6E5" stroke-width="3" stroke-linecap="round">
+          <path d="m23 51-2 4m13-4-2 4m13-4-2 4"/>
+        </g>`);
+    case "rain":
+      return wrap(cloud + `
+        <g fill="none" stroke="#79BDE4" stroke-width="3.4" stroke-linecap="round">
+          <path d="m22 50-4 8m16-8-4 8m16-8-4 8"/>
+        </g>`);
+    case "snow":
+      return wrap(cloud + `
+        <g stroke="#D8EAF5" stroke-width="2" stroke-linecap="round">
+          <path d="M21 51v8m-3-5 6 2m-6 0 6-2M37 51v8m-3-5 6 2m-6 0 6-2M50 51v8m-3-5 6 2m-6 0 6-2"/>
+        </g>`);
+    case "thunder":
+      return wrap(`
+        <path d="M14 39h35a10 10 0 0 0 .2-20 15 15 0 0 0-28.5-2.6A11.5 11.5 0 0 0 14 39Z"
+          fill="#8398AC" stroke="#D9E5EC" stroke-width="2.2"/>
+        <path d="m34 35-9 14h8l-3 12 14-19h-9l4-7Z"
+          fill="#E8C15F" stroke="#FFE6A2" stroke-width="1.2" stroke-linejoin="round"/>`);
+    case "wind":
+      return wrap(`
+        <g fill="none" stroke="#B7C9D5" stroke-width="3.2" stroke-linecap="round">
+          <path d="M7 21h37c8 0 8-11 1-11-3 0-5 2-5 4"/>
+          <path d="M5 32h48c8 0 8 12 0 12-3 0-5-2-5-4"/>
+          <path d="M12 43h22"/>
+        </g>`);
+    default:
+      return wrap(cloud);
+  }
 }
 
 function parseLocalTime(value) {
@@ -1282,139 +1465,91 @@ function parseLocalTime(value) {
 }
 
 function formatLocalTime(value, timezone) {
-
   const parsed = parseLocalTime(value);
-
   if (!parsed) return "--:--";
 
-  const date = new Date();
-
-  const p = getDateParts(timezone);
-
-  // Construct a local date/time string for formatting
-  // without relying on the phone's own timezone.
-  const dateString =
-    `${p.year}-${p.month}-${p.day}T` +
-    `${String(parsed.hour).padStart(2,"0")}:` +
-    `${String(parsed.minute).padStart(2,"0")}:00`;
-
-  // Use the API's returned ISO timestamp where possible.
-  const isoDate = new Date(value);
-
-  if (Number.isNaN(isoDate.getTime())) {
-    return `${parsed.hour % 12 || 12}:` +
-      `${String(parsed.minute).padStart(2,"0")} ` +
-      `${parsed.hour >= 12 ? "PM" : "AM"}`;
-  }
-
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: timezone,
-    hour:"numeric",
-    minute:"2-digit",
-    hour12:true
-  }).format(isoDate);
+  const suffix = parsed.hour >= 12 ? "PM" : "AM";
+  const hour = parsed.hour % 12 || 12;
+  return `${hour}:${String(parsed.minute).padStart(2,"0")} ${suffix}`;
 }
 
+
 /* ==========================================
-   SUN POSITION VISUAL
+   DAYLIGHT STATE AND TIMELINE
 ========================================== */
 
-function updateSunVisual(prefix, location, sunriseValue, sunsetValue) {
+function formatDuration(minutes) {
+  const total = Math.max(0, Math.round(minutes));
+  const hours = Math.floor(total / 60);
+  const mins = total % 60;
+  if (hours && mins) return `${hours}h ${mins}m`;
+  if (hours) return `${hours}h`;
+  return `${mins}m`;
+}
 
+function updateDaylightTimeline(prefix, location, sunriseValue, sunsetValue) {
   const sunrise = parseLocalTime(sunriseValue);
   const sunset = parseLocalTime(sunsetValue);
+  const card = document.querySelector(
+    prefix === "primary" ? ".location-card.primary" : ".location-card.secondary"
+  );
 
-  if (!sunrise || !sunset) {
-    setText(prefix + "-sun-state", "Unavailable");
-    return;
+  if (!sunrise || !sunset || !card) {
+    setText(prefix + "-daylight-state", "DAYLIGHT UNAVAILABLE");
+    return false;
   }
 
   const current = getCurrentMinutes(location.timezone);
-
   const sunriseTime = sunrise.total;
   const sunsetTime = sunset.total;
+  const isDay = current >= sunriseTime && current < sunsetTime;
 
-  const sunDot = document.getElementById(prefix + "-sun-dot");
-  const sunGlow = document.getElementById(prefix + "-sun-glow");
+  card.classList.toggle("is-day", isDay);
+  card.classList.toggle("is-night", !isDay);
 
-  let x, y, state;
+  const marker = document.getElementById(prefix + "-daylight-marker");
+  const progressLine = document.getElementById(prefix + "-daylight-progress");
 
-  if (current < sunriseTime) {
+  let x = 12;
+  let state = "";
 
-    // Before sunrise: sun below the left horizon.
-    const progress = current / Math.max(1, sunriseTime);
-
-    x = 18 + Math.max(0, Math.min(1, progress)) * 20;
-    y = 52;
-    state = "BEFORE SUNRISE";
-
-    sunDot.setAttribute("class", "sun-night");
-    sunDot.setAttribute("r", "4");
-    sunGlow.setAttribute("opacity", "0");
-
-  } else if (current <= sunsetTime) {
-
-    // Daytime: move the sun across the arc.
-    const progress = (current - sunriseTime) /
-      Math.max(1, sunsetTime - sunriseTime);
-
-    const angle = Math.PI * progress;
-
-    x = 100 - 82 * Math.cos(angle);
-    y = 43 - 70 * Math.sin(angle);
-
-    state = progress < 0.48
-      ? "MORNING"
-      : progress < 0.55
-        ? "MIDDAY"
-        : "AFTERNOON";
-
-    sunDot.setAttribute("class", "sun-disc");
-    sunDot.setAttribute("r", "6");
-    sunGlow.setAttribute("opacity", ".12");
-
+  if (isDay) {
+    const progress = Math.max(0, Math.min(
+      1,
+      (current - sunriseTime) / Math.max(1, sunsetTime - sunriseTime)
+    ));
+    x = 12 + 176 * progress;
+    state = `DAYLIGHT • ${formatDuration(sunsetTime - current)} LEFT`;
+  } else if (current < sunriseTime) {
+    state = `NIGHT • SUNRISE ${formatLocalTime(sunriseValue, location.timezone)}`;
+    x = 12;
   } else {
-
-    // After sunset: sun below the right horizon.
-    const duration = 1440 - sunsetTime + sunriseTime;
-    const elapsed = current - sunsetTime;
-
-    const progress = Math.min(1, elapsed / Math.max(1,duration));
-
-    x = 182 + progress * 20;
-    y = 52;
-    state = "AFTER SUNSET";
-
-    sunDot.setAttribute("class", "sun-night");
-    sunDot.setAttribute("r", "4");
-    sunGlow.setAttribute("opacity", "0");
+    state = `NIGHT • SUNRISE ${formatLocalTime(sunriseValue, location.timezone)}`;
+    x = 188;
   }
 
-  sunDot.setAttribute("cx", x.toFixed(2));
-  sunDot.setAttribute("cy", y.toFixed(2));
+  if (marker) {
+    marker.setAttribute("cx", x.toFixed(1));
+    marker.setAttribute("class", "daylight-marker");
+  }
 
-  sunGlow.setAttribute("cx", x.toFixed(2));
-  sunGlow.setAttribute("cy", y.toFixed(2));
+  if (progressLine) {
+    progressLine.setAttribute("x2", x.toFixed(1));
+    progressLine.style.opacity = isDay ? "1" : ".18";
+  }
 
-  setText(prefix + "-sun-state", state);
+  setText(prefix + "-daylight-state", state);
+  setText(prefix + "-sunrise", formatLocalTime(sunriseValue, location.timezone));
+  setText(prefix + "-sunset", formatLocalTime(sunsetValue, location.timezone));
 
-  setText(
-    prefix + "-sunrise",
-    formatLocalTime(sunriseValue, location.timezone)
-  );
-
-  setText(
-    prefix + "-sunset",
-    formatLocalTime(sunsetValue, location.timezone)
-  );
+  return isDay;
 }
 
 function updateSunPositions() {
-
   if (!primaryLocation || !secondaryLocation) return;
 
   if (primaryLocation.sunrise && primaryLocation.sunset) {
-    updateSunVisual(
+    updateDaylightTimeline(
       "primary",
       primaryLocation,
       primaryLocation.sunrise,
@@ -1423,7 +1558,7 @@ function updateSunPositions() {
   }
 
   if (secondaryLocation.sunrise && secondaryLocation.sunset) {
-    updateSunVisual(
+    updateDaylightTimeline(
       "secondary",
       secondaryLocation,
       secondaryLocation.sunrise,
@@ -1448,7 +1583,7 @@ async function loadWeather(location, prefix) {
     longitude:location.longitude,
 
     current:
-      "temperature_2m,apparent_temperature,weather_code",
+      "temperature_2m,apparent_temperature,weather_code,wind_speed_10m",
 
     daily:
       "temperature_2m_max,temperature_2m_min,sunrise,sunset",
@@ -1478,8 +1613,18 @@ async function loadWeather(location, prefix) {
       location.timezone = data.timezone;
     }
 
-    const [description,icon] =
-      weatherDescription(current.weather_code);
+    const isDay = updateDaylightTimeline(
+      prefix,
+      location,
+      daily.sunrise?.[0],
+      daily.sunset?.[0]
+    );
+
+    const [description,iconMarkup] = weatherDescription(
+      current.weather_code,
+      isDay,
+      Number(current.wind_speed_10m || 0)
+    );
 
     setText(prefix + "-temp",
       Math.round(current.temperature_2m) + "°C");
@@ -1494,10 +1639,11 @@ async function loadWeather(location, prefix) {
       Math.round(daily.temperature_2m_min[0]) + "°");
 
     setText(prefix + "-desc",description);
-    setText(prefix + "-icon",icon);
+    setHTML(prefix + "-icon",iconMarkup);
 
     location.sunrise = daily.sunrise?.[0] || null;
     location.sunset = daily.sunset?.[0] || null;
+    updateDaylightTimeline(prefix, location, location.sunrise, location.sunset);
 
     setText(
       prefix + "-updated",
